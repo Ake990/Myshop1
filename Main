@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ຮັບອໍເດີ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fce7f3; /* Light pink background */
+            transition: background-color 0.3s ease;
+        }
+        @media (prefers-color-scheme: dark) {
+            body {
+                background-color: #1f2937;
+            }
+        }
+        .message-box {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 12px 24px;
+            border-radius: 9999px;
+            background-color: #fca5a5;
+            color: #b91c1c;
+            font-weight: bold;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            z-index: 100;
+            transition: opacity 0.5s ease-in-out;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .message-box.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen p-4">
+
+    <!-- Message Box for user feedback -->
+    <div id="messageBox" class="message-box"></div>
+
+    <!-- Main App Container -->
+    <div id="mainApp" class="bg-white dark:bg-gray-800 p-8 rounded-3xl shadow-2xl w-full max-w-lg transition-all duration-500 ease-in-out border-4 border-pink-300 dark:border-pink-600">
+        <!-- App Header -->
+        <div class="flex justify-center items-center mb-6">
+            <h1 class="text-3xl font-bold text-center text-gray-900 dark:text-white">
+                ຮັບອໍເດີ ✨
+            </h1>
+        </div>
+
+        <div class="space-y-6">
+            <!-- Customer and Order Information -->
+            <div class="space-y-4">
+                <h2 class="text-xl font-semibold text-gray-800 dark:text-white">ຂໍ້ມູນລູກຄ້າ</h2>
+                <div class="p-4 bg-pink-50 dark:bg-gray-700 rounded-2xl space-y-2">
+                    <div>
+                        <label for="customerNameInput" class="block text-sm font-medium text-pink-700 dark:text-gray-300 mb-1">
+                            ຊື່ລູກຄ້າ
+                        </label>
+                        <input id="customerNameInput" type="text" placeholder="ຊື່-ນາມສະກຸນ" class="w-full p-3 border border-pink-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 dark:bg-gray-700 dark:text-white transition-colors duration-300">
+                    </div>
+                    <div>
+                        <label for="customerPhoneInput" class="block text-sm font-medium text-pink-700 dark:text-gray-300 mb-1">
+                            ເບີໂທລະສັບ
+                        </label>
+                        <input id="customerPhoneInput" type="tel" placeholder="08xxxxxxxx" class="w-full p-3 border border-pink-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 dark:bg-gray-700 dark:text-white transition-colors duration-300">
+                    </div>
+                    <div>
+                        <label for="branchInput" class="block text-sm font-medium text-pink-700 dark:text-gray-300 mb-1">
+                            ສາຂາ
+                        </label>
+                        <input id="branchInput" type="text" placeholder="ສາຂາທີ່ຮັບສິນຄ້າ" class="w-full p-3 border border-pink-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 dark:bg-gray-700 dark:text-white transition-colors duration-300">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product Selection -->
+            <div class="space-y-4">
+                <h2 class="text-xl font-semibold text-gray-800 dark:text-white">ລາຍການສິນຄ້າ</h2>
+                <div class="p-4 bg-pink-50 dark:bg-gray-700 rounded-2xl">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="productGrid">
+                        <!-- Product items will be injected here -->
+                    </div>
+                </div>
+                <div class="p-4 bg-pink-50 dark:bg-gray-700 rounded-2xl">
+                    <h3 class="text-lg font-semibold text-gray-800 dark:text-white mb-2">ສະຫຼຸບອໍເດີ</h3>
+                    <ul id="orderSummary" class="text-pink-700 dark:text-gray-300"></ul>
+                    <textarea id="notesInput" placeholder="ໝາຍເຫດສິນຄ້າ (ເຊັ່ນ: ຂະໜາດ, ສີ)" rows="2" class="w-full p-3 mt-4 border border-pink-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 dark:bg-gray-700 dark:text-white transition-colors duration-300"></textarea>
+                    <textarea id="deliveryNotesInput" placeholder="ໝາຍເຫດການຈັດສົ່ງ (ເຊັ່ນ: ໂທຫາກ່ອນເຂົ້າ)" rows="2" class="w-full p-3 mt-4 border border-pink-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 dark:bg-gray-700 dark:text-white transition-colors duration-300"></textarea>
+                </div>
+            </div>
+            
+            <!-- Payment and Order Button -->
+            <div class="p-4 bg-pink-50 dark:bg-gray-700 rounded-2xl space-y-4">
+                <h2 class="text-xl font-semibold text-gray-800 dark:text-white">ວິທີການຊໍາລະເງິນ</h2>
+                <select id="paymentMethod" class="w-full p-3 border border-pink-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 dark:bg-gray-700 dark:text-white transition-colors duration-300">
+                    <option value="cod">ເກັບເງິນປາຍທາງ</option>
+                    <option value="qr">ສະແກນ QR</option>
+                </select>
+                <div id="sendOrderSection">
+                    <button id="sendOrderButton" class="w-full py-3 bg-pink-500 text-white font-bold rounded-lg shadow-md hover:bg-pink-600 transition-colors duration-300">
+                        ສົ່ງອໍເດີ
+                    </button>
+                </div>
+            </div>
+
+            <!-- Upload Payment Slip Section (Hidden by default) -->
+            <div id="paymentSlipSection" class="p-4 bg-pink-50 dark:bg-gray-700 rounded-2xl space-y-4 hidden">
+                <h2 class="text-xl font-semibold text-gray-800 dark:text-white">ແຈ້ງຫຼັກຖານການໂອນເງິນ</h2>
+                <div id="qrCodeContainer" class="mt-4 flex flex-col items-center">
+                    <img src="https://i.ibb.co/6y4V5q2/1000001147.jpg" alt="QR Code" class="w-64 h-64 rounded-lg shadow-md">
+                    <p class="text-sm text-pink-500 dark:text-gray-400 mt-2">ກະລຸນາສະແກນ QR ເພື່ອຊໍາລະເງິນ</p>
+                </div>
+                <p class="text-sm text-pink-700 dark:text-gray-300">
+                    ເມື່ອຊໍາລະເງິນແລ້ວ, ກະລຸນາອັບໂຫຼດສະລິບເພື່ອຢືນຢັນການຊໍາລະເງິນ
+                </p>
+                <input type="file" id="paymentSlipInput" accept="image/*" class="w-full p-3 border border-pink-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 dark:bg-gray-700 dark:text-white transition-colors duration-300">
+                <div id="slipPreviewContainer" class="mt-4 hidden">
+                    <img id="slipPreview" class="w-full max-w-xs mx-auto rounded-lg shadow-md border border-pink-200 dark:border-gray-600">
+                </div>
+                <button id="sendSlipButton" class="w-full py-3 bg-blue-500 text-white font-bold rounded-lg shadow-md hover:bg-blue-600 transition-colors duration-300">
+                    ສົ່ງຫຼັກຖານການໂອນເງິນ
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Product Detail Modal -->
+    <div id="productDetailModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50 hidden">
+        <div class="bg-white dark:bg-gray-800 rounded-3xl p-6 w-full max-w-sm shadow-2xl relative border-4 border-pink-300 dark:border-pink-600">
+            <button id="closeModalButton" class="absolute top-3 right-3 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors duration-300">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+            <div class="flex flex-col items-center text-center">
+                <img id="modalProductImage" src="" alt="Product Image" class="w-48 h-48 object-cover rounded-xl mb-4 border border-pink-200">
+                <div id="modalImageGallery" class="flex justify-center space-x-2 mt-4">
+                    <!-- Thumbnail images will be injected here -->
+                </div>
+                <h3 id="modalProductName" class="text-2xl font-bold text-gray-900 dark:text-white mb-2"></h3>
+                <p id="modalProductDescription" class="text-gray-600 dark:text-gray-400 text-sm mb-4"></p>
+                <p id="modalProductPrice" class="text-lg font-semibold text-pink-600 dark:text-pink-400"></p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Products will be loaded from localStorage
+        let products = [];
+        const selectedProducts = {};
+        
+        // DOM elements
+        const productGrid = document.getElementById('productGrid');
+        const orderSummaryList = document.getElementById('orderSummary');
+        const customerNameInput = document.getElementById('customerNameInput');
+        const customerPhoneInput = document.getElementById('customerPhoneInput');
+        const branchInput = document.getElementById('branchInput');
+        const notesInput = document.getElementById('notesInput');
+        const deliveryNotesInput = document.getElementById('deliveryNotesInput');
+        const sendOrderButton = document.getElementById('sendOrderButton');
+        const paymentMethodSelect = document.getElementById('paymentMethod');
+        const paymentSlipSection = document.getElementById('paymentSlipSection');
+        const sendOrderSection = document.getElementById('sendOrderSection');
+        const paymentSlipInput = document.getElementById('paymentSlipInput');
+        const sendSlipButton = document.getElementById('sendSlipButton');
+        const slipPreview = document.getElementById('slipPreview');
+        const slipPreviewContainer = document.getElementById('slipPreviewContainer');
+        const productDetailModal = document.getElementById('productDetailModal');
+        const closeModalButton = document.getElementById('closeModalButton');
+        const modalProductImage = document.getElementById('modalProductImage');
+        const modalImageGallery = document.getElementById('modalImageGallery');
+        const modalProductName = document.getElementById('modalProductName');
+        const modalProductDescription = document.getElementById('modalProductDescription');
+        const modalProductPrice = document.getElementById('modalProductPrice');
+        const messageBox = document.getElementById('messageBox');
+        const receiverPhone = '02097052923';
+
+        // Function to show a temporary message
+        function showMessage(message) {
+            messageBox.textContent = message;
+            messageBox.classList.add('show');
+            setTimeout(() => {
+                messageBox.classList.remove('show');
+            }, 3000);
+        }
+
+        // Function to validate form fields and highlight empty ones
+        function validateForm() {
+            let isValid = true;
+            const requiredFields = [
+                customerNameInput,
+                customerPhoneInput,
+                branchInput,
+                notesInput
+            ];
+
+            // Validate each required text field
+            requiredFields.forEach(input => {
+                if (input.value.trim() === '') {
+                    input.classList.add('border-red-500', 'animate-pulse');
+                    isValid = false;
+                } else {
+                    input.classList.remove('border-red-500', 'animate-pulse');
+                }
+            });
+
+            // Validate if at least one product is selected
+            const items = Object.values(selectedProducts);
+            if (items.length === 0) {
+                if(isValid) showMessage('ກະລຸນາເລືອກສິນຄ້າຢ່າງນ້ອຍ 1 ລາຍການ');
+                isValid = false;
+            }
+
+            return isValid;
+        }
+
+        // Function to render product items
+        function renderProducts() {
+            productGrid.innerHTML = '';
+            products.forEach(product => {
+                const productDiv = document.createElement('div');
+                productDiv.className = 'bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-pink-200 dark:border-gray-700 flex flex-col justify-between items-center text-center cursor-pointer hover:bg-pink-100 dark:hover:bg-gray-700 transition-colors duration-300';
+                productDiv.dataset.productId = product.id; // Add a data attribute
+                productDiv.innerHTML = `
+                    <img src="${product.images[0]}" alt="${product.name}" class="w-24 h-24 object-cover rounded-lg mb-2">
+                    <div>
+                        <h3 class="font-bold text-gray-900 dark:text-white">${product.name}</h3>
+                        <p class="text-sm text-pink-700 dark:text-gray-400 mt-1">₭${product.price}</p>
+                    </div>
+                    <div class="mt-3 flex items-center justify-center w-full">
+                        <input type="number" min="0" value="0" data-product-id="${product.id}" class="quantity-input w-20 p-2 text-center border border-pink-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white">
+                        <button class="add-button bg-pink-500 text-white px-3 py-1 rounded-lg ml-2 hover:bg-pink-600 transition-colors duration-300">
+                            + ເພີ່ມ
+                        </button>
+                    </div>
+                `;
+                
+                const quantityInput = productDiv.querySelector('.quantity-input');
+                const addButton = productDiv.querySelector('.add-button');
+                
+                productDiv.addEventListener('click', (e) => {
+                    // Prevent click on the input/button from opening the modal
+                    if (e.target.closest('.quantity-input') || e.target.closest('.add-button')) {
+                        return;
+                    }
+                    
+                    const selectedProduct = products.find(p => p.id === product.id);
+                    if (selectedProduct) {
+                        modalProductImage.src = selectedProduct.images[0];
+                        modalProductName.textContent = selectedProduct.name;
+                        modalProductDescription.textContent = selectedProduct.description;
+                        modalProductPrice.textContent = `₭${selectedProduct.price}`;
+                        productDetailModal.classList.remove('hidden');
+
+                        // Clear and populate image gallery
+                        modalImageGallery.innerHTML = '';
+                        selectedProduct.images.forEach(imageSrc => {
+                            const img = document.createElement('img');
+                            img.src = imageSrc;
+                            img.alt = selectedProduct.name;
+                            img.className = 'w-16 h-16 object-cover rounded-md cursor-pointer border-2 border-transparent hover:border-pink-500 transition-colors duration-300';
+                            img.addEventListener('click', () => {
+                                modalProductImage.src = imageSrc;
+                            });
+                            modalImageGallery.appendChild(img);
+                        });
+                    }
+                });
+
+                quantityInput.addEventListener('input', (e) => {
+                    const quantity = parseInt(e.target.value, 10);
+                    if (quantity > 0) {
+                        selectedProducts[product.id] = { ...product, quantity };
+                    } else {
+                        delete selectedProducts[product.id];
+                    }
+                    updateOrderSummary();
+                });
+
+                addButton.addEventListener('click', () => {
+                    let currentQuantity = parseInt(quantityInput.value, 10);
+                    currentQuantity = isNaN(currentQuantity) ? 0 : currentQuantity;
+                    quantityInput.value = currentQuantity + 1;
+                    quantityInput.dispatchEvent(new Event('input'));
+                });
+
+                productGrid.appendChild(productDiv);
+            });
+        }
+
+        // Function to load products from localStorage
+        function loadProducts() {
+            const storedProducts = localStorage.getItem('products');
+            if (storedProducts) {
+                products = JSON.parse(storedProducts);
+            } else {
+                // Default products if localStorage is empty with multiple images
+                products = [
+                    { id: 'p1', name: 'ເສື້ອຮາວາຍ', description: 'ເສື້ອຮາວາຍລາຍດອກສີສັນສົດໃສ ເນື້ອຜ້າດີ ເໝາະກັບການໃສ່ໄປທ່ຽວທະເລ.', price: 120, images: ['https://i.ibb.co/6P6Xw9X/hawaiian-shirt-1.png', 'https://i.ibb.co/rK524yX/hawaiian-shirt-2.png', 'https://i.ibb.co/1znjG9y/hawaiian-shirt-3.png'] },
+                    { id: 'p2', name: 'ຊຸດກະໂປງໜ້າຮັກ', description: 'ຊຸດກະໂປງສີໂອລົດ ດີໄຊໜ້າຮັກ ສາຍດ່ຽວ.', price: 150, images: ['https://i.ibb.co/K50hTz8/dress-1.png', 'https://i.ibb.co/zF31fQv/dress-2.png', 'https://i.ibb.co/4T0h90b/dress-3.png'] },
+                    { id: 'p3', name: 'ເສື້ອຢືດ Basic', description: 'ເສື້ອຢືດສີຂາວຄໍມົນ ແຂນສັ້ນ ເນື້ອຜ້າcotton 100%.', price: 80, images: ['https://i.ibb.co/r7J4y0k/t-shirt-1.png', 'https://i.ibb.co/0y7R1dY/t-shirt-2.png', 'https://i.ibb.co/Wc2zFfM/t-shirt-3.png'] },
+                    { id: 'p4', name: 'ຊຸດສູດຜູ້ຊາຍ', description: 'ຊຸດສູດສີດຳ ເໝາະສຳລັບໃສ່ໄປງານສຳຄັນຕ່າງໆ.', price: 250, images: ['https://i.ibb.co/S6w04x1/suit-1.png', 'https://i.ibb.co/WzF2d31/suit-2.png', 'https://i.ibb.co/X7zV4p3/suit-3.png'] },
+                ];
+                localStorage.setItem('products', JSON.stringify(products));
+            }
+            renderProducts();
+        }
+
+        // Listen for changes in localStorage from other tabs
+        window.addEventListener('storage', (event) => {
+            if (event.key === 'products') {
+                loadProducts();
+            }
+        });
+        
+        // Function to update the order summary
+        function updateOrderSummary() {
+            orderSummaryList.innerHTML = '';
+            let total = 0;
+            const items = Object.values(selectedProducts);
+            if (items.length === 0) {
+                orderSummaryList.innerHTML = '<li class="text-center text-pink-500 dark:text-gray-400">ຍັງບໍ່ມີລາຍການສິນຄ້າ</li>';
+            } else {
+                items.forEach(item => {
+                    const li = document.createElement('li');
+                    li.className = 'flex justify-between items-center';
+                    li.innerHTML = `
+                        <span>${item.name} x ${item.quantity}</span>
+                        <span>₭${item.price * item.quantity}</span>
+                    `;
+                    orderSummaryList.appendChild(li);
+                    total += item.price * item.quantity;
+                });
+                
+                const totalLi = document.createElement('li');
+                totalLi.className = 'flex justify-between items-center mt-2 pt-2 border-t border-pink-200 dark:border-gray-600 font-bold';
+                totalLi.innerHTML = `
+                    <span>ຍອດລວມທັງໝົດ:</span>
+                    <span>₭${total}</span>
+                `;
+                orderSummaryList.appendChild(totalLi);
+            }
+        }
+
+        // Event listener for payment method change
+        paymentMethodSelect.addEventListener('change', (e) => {
+            if (e.target.value === 'qr') {
+                paymentSlipSection.classList.remove('hidden');
+                sendOrderSection.classList.add('hidden');
+            } else {
+                paymentSlipSection.classList.add('hidden');
+                sendOrderSection.classList.remove('hidden');
+            }
+        });
+        
+        // Event listener for the send order button
+        sendOrderButton.addEventListener('click', () => {
+            if (!validateForm()) {
+                showMessage('ກະລຸນາປ້ອນຂໍ້ມູນໃຫ້ຄົບຖ້ວນ');
+                return;
+            }
+            
+            const customerName = customerNameInput.value.trim();
+            const customerPhone = customerPhoneInput.value.trim();
+            const branch = branchInput.value.trim();
+            const notes = notesInput.value.trim();
+            const deliveryNotes = deliveryNotesInput.value.trim();
+            const items = Object.values(selectedProducts);
+            const total = items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            // Generate the new, friendly message
+            let message = `💖 ສະບາຍດີ! ມີອໍເດີໃໝ່ເຂົ້າມາແລ້ວຄ່າ! ✨\n\n`;
+            message += `*--- ຂໍ້ມູນລູກຄ້າ ---*\n`;
+            message += `ຊື່: ${customerName}\n`;
+            message += `ເບີໂທ: ${customerPhone}\n`;
+            message += `ສາຂາ: ${branch}\n\n`;
+            
+            message += `*🛍️ ລາຍການສິນຄ້າຂອງທ່ານ 🛍️*\n`;
+            items.forEach(item => {
+                message += `👉 ${item.name} x ${item.quantity} = ₭${item.price * item.quantity}\n`;
+            });
+            
+            if (notes || deliveryNotes) {
+                message += `\n*✨ ໝາຍເຫດເພີ່ມເຕີມ ✨*\n`;
+                if (notes) {
+                    message += `📝 ໝາຍເຫດສິນຄ້າ: ${notes}\n`;
+                }
+                if (deliveryNotes) {
+                    message += `🚚 ໝາຍເຫດການຈັດສົ່ງ: ${deliveryNotes}\n`;
+                }
+            }
+
+            message += `\n*💰 ສະຫຼຸບຍອດທັງໝົດ 💰*\n`;
+            message += `ຍອດລວມ: ₭${total}\n`;
+            message += `ວິທີການຊໍາລະເງິນ: ${paymentMethodSelect.value === 'qr' ? 'ສະແກນ QR' : 'ເກັບເງິນປາຍທາງ'}\n\n`;
+            
+            message += `*🙏 ກະລຸນາລໍຖ້າແອັດມິນຕອບກັບ! 🙏*`;
+            
+            const whatsappUrl = `https://wa.me/${receiverPhone}?text=${encodeURIComponent(message)}`;
+            window.open(whatsappUrl, '_blank');
+        });
+
+        // Event listener for payment slip input to show preview
+        paymentSlipInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    slipPreview.src = e.target.result;
+                    slipPreviewContainer.classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+            } else {
+                slipPreviewContainer.classList.add('hidden');
+            }
+        });
+
+        // Event listener for the send slip button
+        sendSlipButton.addEventListener('click', () => {
+            if (!validateForm()) {
+                showMessage('ກະລຸນາປ້ອນຂໍ້ມູນໃຫ້ຄົບຖ້ວນ');
+                return;
+            }
+
+            const customerName = customerNameInput.value.trim();
+            const customerPhone = customerPhoneInput.value.trim();
+            const branch = branchInput.value.trim();
+            const notes = notesInput.value.trim();
+            const items = Object.values(selectedProducts);
+            const total = items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            const slipImageUrl = 'https://i.ibb.co/6y4V5q2/1000001147.jpg';
+            
+            // New message for payment slip with order details
+            let message = `💸 ຫຼັກຖານການໂອນເງິນຈາກລູກຄ້າຄົນສວຍ! 💖\n\n`;
+            message += `*--- ຂໍ້ມູນລູກຄ້າ ---*\n`;
+            message += `ຊື່: ${customerName}\n`;
+            message += `ເບີໂທ: ${customerPhone}\n`;
+            message += `ສາຂາ: ${branch}\n\n`;
+
+            if (notes) {
+                message += `*--- ຂໍ້ມູນເພີ່ມເຕີມ ---*\n`;
+                message += `📝 ໝາຍເຫດສິນຄ້າ: ${notes}\n\n`;
+            }
+
+            message += `*🛍️ ລາຍການສິນຄ້າທີ່ສັ່ງ 🛍️*\n`;
+            items.forEach(item => {
+                message += `- ${item.name} x ${item.quantity} = ₭${item.price * item.quantity}\n`;
+            });
+            message += `\n*✨ ລວມທັງໝົດ: ₭${total} ✨*\n\n`;
+
+            message += `[ກະລຸນາກວດສອບສະລິບທີ່ແນບມາ]\n${slipImageUrl}\n\n`;
+            message += `📌 ໝາຍເຫດ: ກະລຸນາກວດສອບຍອດເງິນໃນບັນຊີອີກຄັ້ງ`;
+
+            const whatsappUrl = `https://wa.me/${receiverPhone}?text=${encodeURIComponent(message)}`;
+            window.open(whatsappUrl, '_blank');
+        });
+        
+        // Event listener for closing the product detail modal
+        closeModalButton.addEventListener('click', () => {
+            productDetailModal.classList.add('hidden');
+        });
+
+        // Initialize the app
+        loadProducts();
+        updateOrderSummary();
+    </script>
+</body>
+</html>
